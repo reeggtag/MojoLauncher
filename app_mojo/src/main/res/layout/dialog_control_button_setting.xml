@@ -524,6 +524,25 @@
         android:text="@string/customctrl_visibility_in_menus"
         app:layout_constraintTop_toBottomOf="@+id/visibility_game_checkbox" />
 
+    <!-- Layer -->
+    <TextView
+        android:id="@+id/editLayer_textView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_2sdp"
+        android:text="@string/customctrl_layer"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/visibility_menu_checkbox" />
+
+    <Spinner
+        android:id="@+id/editLayer_spinner"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/_30sdp"
+        android:background="@android:color/transparent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/editLayer_textView" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 

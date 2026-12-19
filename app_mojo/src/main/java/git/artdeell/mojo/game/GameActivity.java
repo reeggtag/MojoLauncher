@@ -53,12 +53,10 @@ import git.artdeell.mojo.Logger;
 import git.artdeell.mojo.Tools;
 import git.artdeell.mojo.authenticator.accounts.Accounts;
 import git.artdeell.mojo.input.ControlButtonMenuListener;
-import git.artdeell.mojo.input.ControlData;
-import git.artdeell.mojo.input.ControlDrawerData;
-import git.artdeell.mojo.input.ControlJoystickData;
 import git.artdeell.mojo.input.ControlLayout;
 import git.artdeell.mojo.input.CustomControls;
 import git.artdeell.mojo.input.EditorExitable;
+import git.artdeell.mojo.input.LayerManagerDialog;
 import git.artdeell.mojo.input.keyboard.TouchCharInput;
 import git.artdeell.mojo.input.mouse.GyroControl;
 import git.artdeell.mojo.input.mouse.HotbarView;
@@ -198,13 +196,14 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
         ingameControlsEditorListener = (parent, view, position, id) -> {
             switch(position) {
-                case 0: mControlLayout.addControlButton(new ControlData("New")); break;
-                case 1: mControlLayout.addDrawer(new ControlDrawerData()); break;
-                case 2: mControlLayout.addJoystickButton(new ControlJoystickData()); break;
-                case 3: mControlLayout.openLoadDialog(); break;
-                case 4: mControlLayout.openSaveDialog(this); break;
-                case 5: mControlLayout.openSetDefaultDialog(); break;
-                case 6: mControlLayout.openExitDialog(this);
+                case 0: mControlLayout.createControlButton(); break;
+                case 1: mControlLayout.createDrawer(); break;
+                case 2: mControlLayout.createJoystick(); break;
+                case 3: new LayerManagerDialog(this, mControlLayout).show(); break;
+                case 4: mControlLayout.openLoadDialog(); break;
+                case 5: mControlLayout.openSaveDialog(this); break;
+                case 6: mControlLayout.openSetDefaultDialog(); break;
+                case 7: mControlLayout.openExitDialog(this);
             }
         };
 

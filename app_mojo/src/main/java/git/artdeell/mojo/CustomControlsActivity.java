@@ -14,11 +14,9 @@ import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.google.gson.JsonSyntaxException;
 
-import git.artdeell.mojo.input.ControlData;
-import git.artdeell.mojo.input.ControlDrawerData;
-import git.artdeell.mojo.input.ControlJoystickData;
 import git.artdeell.mojo.input.ControlLayout;
 import git.artdeell.mojo.input.EditorExitable;
+import git.artdeell.mojo.input.LayerManagerDialog;
 import git.artdeell.mojo.prefs.LauncherPreferences;
 import git.artdeell.mojo.utils.CropperUtils;
 
@@ -51,13 +49,14 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 		mDrawerNavigationView.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1,getResources().getStringArray(R.array.menu_customcontrol_customactivity)));
 		mDrawerNavigationView.setOnItemClickListener((parent, view, position, id) -> {
 			switch(position) {
-				case 0: mControlLayout.addControlButton(new ControlData("New")); break;
-				case 1: mControlLayout.addDrawer(new ControlDrawerData()); break;
-				case 2: mControlLayout.addJoystickButton(new ControlJoystickData()); break;
-				case 3: mControlLayout.openLoadDialog(); break;
-				case 4: mControlLayout.openSaveDialog(this); break;
-				case 5: mControlLayout.openSetDefaultDialog(); break;
-				case 6: // Saving the currently shown control
+				case 0: mControlLayout.createControlButton(); break;
+				case 1: mControlLayout.createDrawer(); break;
+				case 2: mControlLayout.createJoystick(); break;
+				case 3: new LayerManagerDialog(this, mControlLayout).show(); break;
+				case 4: mControlLayout.openLoadDialog(); break;
+				case 5: mControlLayout.openSaveDialog(this); break;
+				case 6: mControlLayout.openSetDefaultDialog(); break;
+				case 7: // Saving the currently shown control
 					try {
 						Uri contentUri = DocumentsContract.buildDocumentUri(getString(R.string.storageProviderAuthorities), mControlLayout.saveToDirectory(mControlLayout.mLayoutFileName));
 

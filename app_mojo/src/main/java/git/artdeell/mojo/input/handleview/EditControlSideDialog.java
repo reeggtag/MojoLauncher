@@ -28,6 +28,7 @@ import git.artdeell.mojo.colorselector.ColorSelector;
 import git.artdeell.mojo.input.ControlData;
 import git.artdeell.mojo.input.ControlDrawerData;
 import git.artdeell.mojo.input.ControlJoystickData;
+import git.artdeell.mojo.input.ControlLayer;
 import git.artdeell.mojo.input.ControlLayout;
 import git.artdeell.mojo.input.LayoutBitmaps;
 import git.artdeell.mojo.input.buttons.ControlDrawer;
@@ -64,7 +65,8 @@ public class EditControlSideDialog extends SideDialogView {
     };
     private EditText mNameEditText, mWidthEditText, mHeightEditText;
     private SwitchCompat mToggleSwitch, mPassthroughSwitch, mSwipeableSwitch, mForwardLockSwitch, mAbsoluteTrackingSwitch;
-    private Spinner mOrientationSpinner;
+    private Spinner mOrientationSpinner, mLayerSpinner;
+    private ArrayAdapter<String> mLayerAdapter;
     private final TextView[] mKeycodeTextviews = new TextView[4];
     private SeekBar mStrokeWidthSeekbar, mCornerRadiusSeekbar, mAlphaSeekbar;
     private TextView mStrokePercentTextView, mCornerRadiusPercentTextView, mAlphaPercentTextView;
@@ -76,7 +78,7 @@ public class EditControlSideDialog extends SideDialogView {
     // Decorative textviews
     private TextView mOrientationTextView, mMappingTextView, mNameTextView,
             mCornerRadiusTextView, mVisibilityTextView, mSizeTextview,
-            mSizeXTextView, mStrokeWidthTextView, mColorSelectWarningTextView;
+            mSizeXTextView, mStrokeWidthTextView, mColorSelectWarningTextView, mLayerTextView;
 
     // Color selector related stuff
     private ColorSelector mColorSelector;
@@ -184,6 +186,8 @@ public class EditControlSideDialog extends SideDialogView {
         mDisplayInGameCheckbox.setChecked(data.displayInGame);
         mDisplayInMenuCheckbox.setChecked(data.displayInMenu);
 
+        loadLayerValues(data);
+
         for (int i = 0; i < data.keycodes.length; i++) {
             if (data.keycodes[i] < 0) {
                 mKeycodeSpinners[i].setSelection(data.keycodes[i] + mSpecialArray.size());
@@ -275,6 +279,18 @@ public class EditControlSideDialog extends SideDialogView {
         mVisibilityTextView.setVisibility(GONE);
         mDisplayInMenuCheckbox.setVisibility(GONE);
         mDisplayInGameCheckbox.setVisibility(GONE);
+        mLayerTextView.setVisibility(GONE);
+        mLayerSpinner.setVisibility(GONE);
+    }
+
+    private void loadLayerValues(ControlData data) {
+        ControlLayout layout = mCurrentlyEditedButton.getControlLayoutParent();
+        mLayerAdapter.clear();
+        if(layout == null || layout.getLayout() == null) return;
+        for(ControlLayer layer : layout.getLayers()) {
+            mLayerAdapter.add(layer.name);
+        }
+        mLayerSpinner.setSelection(Math.max(0, Math.min(data.layer, mLayerAdapter.getCount() - 1)));
     }
 
     private void loadAdapter() {
@@ -296,6 +312,11 @@ public class EditControlSideDialog extends SideDialogView {
         adapter.setDropDownViewResource(android.R.layout.simple_list_item_single_choice);
 
         mOrientationSpinner.setAdapter(adapter);
+
+        // Layer spinner, filled when a button is loaded
+        mLayerAdapter = new ArrayAdapter<>(mDialogContent.getContext(), android.R.layout.simple_spinner_item);
+        mLayerAdapter.setDropDownViewResource(android.R.layout.simple_list_item_single_choice);
+        mLayerSpinner.setAdapter(mLayerAdapter);
     }
 
     private void setDefaultVisibilitySetting() {
@@ -343,6 +364,8 @@ public class EditControlSideDialog extends SideDialogView {
         mKeycodeTextviews[2] = mDialogContent.findViewById(R.id.mapping_3_textview);
         mKeycodeTextviews[3] = mDialogContent.findViewById(R.id.mapping_4_textview);
         mOrientationSpinner = mDialogContent.findViewById(R.id.editOrientation_spinner);
+        mLayerSpinner = mDialogContent.findViewById(R.id.editLayer_spinner);
+        mLayerTextView = mDialogContent.findViewById(R.id.editLayer_textView);
         mStrokeWidthSeekbar = mDialogContent.findViewById(R.id.editStrokeWidth_seekbar);
         mCornerRadiusSeekbar = mDialogContent.findViewById(R.id.editCornerRadius_seekbar);
         mAlphaSeekbar = mDialogContent.findViewById(R.id.editButtonOpacity_seekbar);
@@ -505,6 +528,19 @@ public class EditControlSideDialog extends SideDialogView {
         mDisplayInMenuCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (internalChanges) return;
             mCurrentlyEditedButton.getProperties().displayInMenu = isChecked;
+        });
+
+        mLayerSpinner.setOnItemSelectedListener((SimpleItemSelectedListener) (parent, view, position, id) -> {
+            // Fired after loading values too, so only react to real changes
+            if (mCurrentlyEditedButton == null) return;
+            ControlData properties = mCurrentlyEditedButton.getProperties();
+            if (properties.layer == position) return;
+            ControlLayout layout = mCurrentlyEditedButton.getControlLayoutParent();
+            if (layout == null) return;
+            properties.layer = position;
+            layout.onLayerChanged();
+            // The button went to a hidden layer, nothing left to edit
+            if (!layout.getLayers().get(position).visible) layout.removeEditWindow();
         });
 
         mSelectStrokeColor.setOnClickListener(v -> {

@@ -1,5 +1,6 @@
 package git.artdeell.mojo.input;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -48,6 +49,30 @@ public class LayoutSanitizer {
         boolean madeChanges = sanitizeList(controls.mControlDataList);
         if(sanitizeList(controls.mDrawerDataList)) madeChanges = true;
         if(sanitizeList(controls.mJoystickDataList)) madeChanges = true;
+        if(sanitizeLayers(controls)) madeChanges = true;
+        return madeChanges;
+    }
+
+    /**
+     * Make sure the layout has at least one layer and that every control points to an existing one.
+     * Layouts made before layers existed get a single layer without being marked as modified.
+     */
+    private static boolean sanitizeLayers(CustomControls controls) {
+        if(controls.mLayerList == null) controls.mLayerList = new ArrayList<>();
+        Iterator<ControlLayer> layerIterator = controls.mLayerList.iterator();
+        while(layerIterator.hasNext()) {
+            if(layerIterator.next() == null) layerIterator.remove();
+        }
+        if(controls.mLayerList.isEmpty()) controls.mLayerList.add(new ControlLayer("Layer 1"));
+
+        boolean madeChanges = false;
+        int layerCount = controls.mLayerList.size();
+        for(ControlData data : controls.getTopLevelControls()) {
+            if(data.layer < 0 || data.layer >= layerCount) {
+                data.layer = 0;
+                madeChanges = true;
+            }
+        }
         return madeChanges;
     }
 }

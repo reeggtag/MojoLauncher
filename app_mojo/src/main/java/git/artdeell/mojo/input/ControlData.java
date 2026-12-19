@@ -63,6 +63,8 @@ public class ControlData {
     public boolean isSwipeable;
     public boolean displayInGame;
     public boolean displayInMenu;
+    /** Index of the layer in {@link CustomControls#mLayerList}. Ignored for drawer sub-buttons */
+    public int layer;
     public String bitmapTag;
     private float width;         //Dp instead of Px now
     private float height;        //Dp instead of Px now
@@ -152,6 +154,7 @@ public class ControlData {
                 controlData.passThruEnabled,
                 controlData.bitmapTag
         );
+        this.layer = controlData.layer;
     }
 
     public static ControlData[] getSpecialButtons() {

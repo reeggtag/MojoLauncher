@@ -58,6 +58,8 @@ public class ControlLayout extends FrameLayout {
 	private boolean mControlVisible = false;
 
 	private float mButtonsOpacity = 1.0f;
+	/** Layer which receives newly created controls in the editor */
+	private int mActiveLayer = 0;
 
 	private EditControlSideDialog mControlDialog = null;
 	private ControlHandleView mHandleView;
@@ -113,7 +115,8 @@ public class ControlLayout extends FrameLayout {
 		if (controlLayout == null) return;
 
 		mLayout = controlLayout;
-		
+		if(mActiveLayer >= mLayout.mLayerList.size()) mActiveLayer = 0;
+
 
 		// Joystick(s) first, to workaround the touch dispatch
 		for(ControlJoystickData joystick : mLayout.mJoystickDataList){
@@ -136,7 +139,39 @@ public class ControlLayout extends FrameLayout {
 		setModified(sanitizedModified);
 		mButtons = null;
 		getButtonChildren(); // Force refresh
+		if(mModifiable) refreshLayerVisibility();
 	} // loadLayout
+
+	/** Create a default button in the active layer */
+	public void createControlButton() {
+		ControlData data = new ControlData("New");
+		data.layer = prepareActiveLayer();
+		addControlButton(data);
+	}
+
+	/** Create a default drawer in the active layer */
+	public void createDrawer() {
+		ControlDrawerData data = new ControlDrawerData();
+		data.properties.layer = prepareActiveLayer();
+		addDrawer(data);
+	}
+
+	/** Create a default joystick in the active layer */
+	public void createJoystick() {
+		ControlJoystickData data = new ControlJoystickData();
+		data.layer = prepareActiveLayer();
+		addJoystickButton(data);
+	}
+
+	/** Make the active layer visible so the newly created control doesn't vanish right away */
+	private int prepareActiveLayer() {
+		ControlLayer layer = mLayout.getLayer(mActiveLayer);
+		if(!layer.visible) {
+			layer.visible = true;
+			refreshLayerVisibility();
+		}
+		return mActiveLayer;
+	}
 
 	//CONTROL BUTTON
 	public void addControlButton(ControlData controlButton) {
@@ -262,10 +297,97 @@ public class ControlLayout extends FrameLayout {
 		if (mModifiable) return; // Not using on custom controls activity
 
 		mControlVisible = isVisible;
+		// Avoid going through the JNI each time.
+		boolean isGrabbing = Platform.isGrabbing();
 		for(ControlInterface button : getButtonChildren()){
-            // Avoid going through the JNI each time.
-            button.setVisible(((button.getProperties().displayInGame && Platform.isGrabbing()) || (button.getProperties().displayInMenu && !Platform.isGrabbing())) && isVisible);
+			button.setVisible(shouldDisplay(button.getProperties(), isGrabbing));
 		}
+	}
+
+	/**
+	 * Check whether a control should be displayed in-game, taking its own settings and its layer into account.
+	 * @param properties the control properties
+	 * @param isGrabbing whether the game currently grabs the mouse
+	 */
+	public boolean shouldDisplay(ControlData properties, boolean isGrabbing) {
+		if(!mControlVisible) return false;
+		boolean buttonShown = isGrabbing ? properties.displayInGame : properties.displayInMenu;
+		if(!buttonShown) return false;
+		return mLayout == null || mLayout.getLayer(properties.layer).isShown(isGrabbing);
+	}
+
+	/** Apply layer visibility to all controls. In the editor only the "visible" flag of a layer is used. */
+	public void refreshLayerVisibility() {
+		if(mLayout == null) return;
+		if(!mModifiable) {
+			setControlVisible(mControlVisible);
+			return;
+		}
+		for(ControlInterface button : getButtonChildren()) {
+			if(button instanceof ControlSubButton) continue; // Follows its drawer
+			int visibility = mLayout.getLayer(button.getProperties().layer).visible ? VISIBLE : GONE;
+			button.getControlView().setVisibility(visibility);
+			if(button instanceof ControlDrawer) {
+				for(ControlSubButton subButton : ((ControlDrawer) button).buttons) {
+					subButton.setVisibility(visibility);
+				}
+			}
+		}
+	}
+
+	public List<ControlLayer> getLayers() {
+		return mLayout.mLayerList;
+	}
+
+	public int getActiveLayer() {
+		return mActiveLayer;
+	}
+
+	public void setActiveLayer(int index) {
+		if(index < 0 || index >= mLayout.mLayerList.size()) return;
+		mActiveLayer = index;
+	}
+
+	/** Add a new layer at the end of the list and make it active */
+	public void addLayer(ControlLayer layer) {
+		mLayout.mLayerList.add(layer);
+		mActiveLayer = mLayout.mLayerList.size() - 1;
+		setModified(true);
+	}
+
+	/** Call after changing any property of a layer */
+	public void onLayerChanged() {
+		setModified(true);
+		refreshLayerVisibility();
+	}
+
+	/**
+	 * Remove a layer. The last remaining layer can't be removed.
+	 * @param index index of the layer to remove
+	 * @param keepControls if true, controls are moved to the neighbouring layer, otherwise they are deleted
+	 */
+	public void removeLayer(int index, boolean keepControls) {
+		List<ControlLayer> layers = mLayout.mLayerList;
+		if(layers.size() <= 1 || index < 0 || index >= layers.size()) return;
+		removeEditWindow();
+
+		// The layer above takes the controls, or the next one when removing the first layer
+		int targetLayer = index == 0 ? 0 : index - 1;
+		for(ControlInterface button : new ArrayList<>(getButtonChildren())) {
+			if(button instanceof ControlSubButton) continue;
+			if(!keepControls && button.getProperties().layer == index) button.removeButton();
+		}
+		for(ControlData data : mLayout.getTopLevelControls()) {
+			if(data.layer == index) data.layer = targetLayer;
+			else if(data.layer > index) data.layer--;
+		}
+		layers.remove(index);
+
+		if(mActiveLayer == index) mActiveLayer = targetLayer;
+		else if(mActiveLayer > index) mActiveLayer--;
+
+		mButtons = null;
+		onLayerChanged();
 	}
 
 	public void setModifiable(boolean isModifiable) {
@@ -712,5 +834,7 @@ public class ControlLayout extends FrameLayout {
 			if(mModifiable) button.setVisible(true);
 			button.getControlView().setAlpha(mModifiable ? button.getProperties().opacity : mButtonsOpacity * button.getProperties().opacity);
 		}
+		// Except the ones from hidden layers
+		if(mModifiable) refreshLayerVisibility();
 	}
 }

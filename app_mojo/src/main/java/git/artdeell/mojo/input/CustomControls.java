@@ -18,6 +18,7 @@ public class CustomControls {
 	public List<ControlData> mControlDataList;
 	public List<ControlDrawerData> mDrawerDataList;
 	public List<ControlJoystickData> mJoystickDataList;
+	public List<ControlLayer> mLayerList;
 	public transient LayoutBitmaps mLayoutBitmaps;
 	public CustomControls() {
 		this(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
@@ -29,7 +30,32 @@ public class CustomControls {
 		this.mControlDataList = mControlDataList;
 		this.mDrawerDataList = mDrawerDataList;
 		this.mJoystickDataList = mJoystickDataList;
+		this.mLayerList = new ArrayList<>();
+		this.mLayerList.add(new ControlLayer("Layer 1"));
 		this.scaledAt = 100f;
+	}
+
+	/** @return the layer at the given index, or the first layer if the index is out of bounds */
+	public ControlLayer getLayer(int index) {
+		if(index < 0 || index >= mLayerList.size()) return mLayerList.get(0);
+		return mLayerList.get(index);
+	}
+
+	/** @return all top-level control properties, drawers are represented by their own properties */
+	public List<ControlData> getTopLevelControls() {
+		List<ControlData> controls = new ArrayList<>(mControlDataList.size() + mDrawerDataList.size() + mJoystickDataList.size());
+		controls.addAll(mControlDataList);
+		for(ControlDrawerData drawerData : mDrawerDataList) controls.add(drawerData.properties);
+		controls.addAll(mJoystickDataList);
+		return controls;
+	}
+
+	public int countLayerControls(int layerIndex) {
+		int count = 0;
+		for(ControlData data : getTopLevelControls()) {
+			if(data.layer == layerIndex) count++;
+		}
+		return count;
 	}
 	
 	// Generate default control
