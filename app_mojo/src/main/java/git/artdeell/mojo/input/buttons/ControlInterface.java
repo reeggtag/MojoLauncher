@@ -77,6 +77,15 @@ public interface ControlInterface extends View.OnLongClickListener, PlatformGrab
         setVisible(getControlLayoutParent().shouldDisplay(getProperties(), isGrabbing));
     }
 
+    /**
+     * Controls from layers other than the active one can't be touched in the editor.
+     * Views should skip touch dispatch when this returns true, so the touch reaches the controls below.
+     */
+    default boolean isLockedInEditor() {
+        ControlLayout parent = getControlLayoutParent();
+        return parent != null && !parent.isEditable(this);
+    }
+
     default ControlLayout getControlLayoutParent() {
         return (ControlLayout) getControlView().getParent();
     }
@@ -396,7 +405,7 @@ public interface ControlInterface extends View.OnLongClickListener, PlatformGrab
 
     @Override
     default boolean onLongClick(View v) {
-        if (getControlLayoutParent().getModifiable()) {
+        if (getControlLayoutParent().getModifiable() && getControlLayoutParent().isEditable(this)) {
             getControlLayoutParent().editControlButton(this);
             getControlLayoutParent().mActionRow.setFollowedButton(this);
         }

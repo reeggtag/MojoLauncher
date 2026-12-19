@@ -539,8 +539,8 @@ public class EditControlSideDialog extends SideDialogView {
             if (layout == null) return;
             properties.layer = position;
             layout.onLayerChanged();
-            // The button went to a hidden layer, nothing left to edit
-            if (!layout.getLayers().get(position).visible) layout.removeEditWindow();
+            // The button went to another layer, so it can't be edited anymore
+            if (!layout.isEditable(mCurrentlyEditedButton)) layout.removeEditWindow();
         });
 
         mSelectStrokeColor.setOnClickListener(v -> {

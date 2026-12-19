@@ -13,6 +13,7 @@ import static git.artdeell.mojo.game.platform.Platform.PLATFORM;
 
 import android.annotation.SuppressLint;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 
 import git.artdeell.mojo.Tools;
@@ -97,6 +98,12 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
             setForwardLockDistance(mControlData.forwardLock ? (int) Tools.dpToPx(60) : 0);
             setFixedCenter(mControlData.absolute);
         }, 10);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if(isLockedInEditor()) return false;
+        return super.dispatchTouchEvent(event);
     }
 
     @Override

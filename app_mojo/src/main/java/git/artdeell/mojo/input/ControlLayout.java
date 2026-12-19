@@ -316,7 +316,10 @@ public class ControlLayout extends FrameLayout {
 		return mLayout == null || mLayout.getLayer(properties.layer).isShown(isGrabbing);
 	}
 
-	/** Apply layer visibility to all controls. In the editor only the "visible" flag of a layer is used. */
+	/**
+	 * Apply layer visibility to all controls. In the editor only the "visible" flag of a layer is used,
+	 * and controls outside of the active layer are dimmed since they can't be edited.
+	 */
 	public void refreshLayerVisibility() {
 		if(mLayout == null) return;
 		if(!mModifiable) {
@@ -324,15 +327,26 @@ public class ControlLayout extends FrameLayout {
 			return;
 		}
 		for(ControlInterface button : getButtonChildren()) {
-			if(button instanceof ControlSubButton) continue; // Follows its drawer
-			int visibility = mLayout.getLayer(button.getProperties().layer).visible ? VISIBLE : GONE;
+			ControlData properties = getLayerProperties(button);
+			int visibility = mLayout.getLayer(properties.layer).visible ? VISIBLE : GONE;
+			float alphaMultiplier = properties.layer == mActiveLayer ? 1f : LOCKED_LAYER_ALPHA;
 			button.getControlView().setVisibility(visibility);
-			if(button instanceof ControlDrawer) {
-				for(ControlSubButton subButton : ((ControlDrawer) button).buttons) {
-					subButton.setVisibility(visibility);
-				}
-			}
+			button.getControlView().setAlpha(button.getProperties().opacity * alphaMultiplier);
 		}
+	}
+
+	private static final float LOCKED_LAYER_ALPHA = 0.35f;
+
+	/** Sub-buttons belong to the layer of their drawer */
+	private static ControlData getLayerProperties(ControlInterface button) {
+		if(button instanceof ControlSubButton) return ((ControlSubButton) button).parentDrawer.getProperties();
+		return button.getProperties();
+	}
+
+	/** In the editor, only controls from the active layer can be moved and edited */
+	public boolean isEditable(ControlInterface button) {
+		if(!mModifiable || mLayout == null) return true;
+		return getLayerProperties(button).layer == mActiveLayer;
 	}
 
 	public List<ControlLayer> getLayers() {
@@ -344,8 +358,10 @@ public class ControlLayout extends FrameLayout {
 	}
 
 	public void setActiveLayer(int index) {
-		if(index < 0 || index >= mLayout.mLayerList.size()) return;
+		if(index < 0 || index >= mLayout.mLayerList.size() || index == mActiveLayer) return;
+		removeEditWindow();
 		mActiveLayer = index;
+		refreshLayerVisibility();
 	}
 
 	/** Add a new layer at the end of the list and make it active */

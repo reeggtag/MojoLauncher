@@ -384,6 +384,7 @@
     <string name="customctrl_layer_delete_message">У шарі «%1$s» елементів керування: %2$d. Що з ними зробити?</string>
     <string name="customctrl_layer_delete_controls">Видалити їх</string>
     <string name="customctrl_layer_move_controls">Перенести до «%s»</string>
+    <string name="customctrl_layer_editing">Редагується</string>
     <string name="customctrl_layer_hidden">Прихований</string>
     <string name="customctrl_layer_never_shown">Ніде не показується</string>
     <string name="customctrl_layer_control_count">Кнопок: %d</string>

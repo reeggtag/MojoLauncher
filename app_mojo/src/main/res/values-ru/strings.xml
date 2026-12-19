@@ -376,6 +376,7 @@
     <string name="customctrl_layer_delete_message">В слое «%1$s» элементов управления: %2$d. Что с ними сделать?</string>
     <string name="customctrl_layer_delete_controls">Удалить их</string>
     <string name="customctrl_layer_move_controls">Перенести в «%s»</string>
+    <string name="customctrl_layer_editing">Редактируется</string>
     <string name="customctrl_layer_hidden">Скрыт</string>
     <string name="customctrl_layer_never_shown">Нигде не показывается</string>
     <string name="customctrl_layer_control_count">Кнопок: %d</string>

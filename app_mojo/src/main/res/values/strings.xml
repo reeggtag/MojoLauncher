@@ -441,6 +441,7 @@
     <string name="customctrl_layer_delete_message">Layer \"%1$s\" contains %2$d controls. What should be done with them?</string>
     <string name="customctrl_layer_delete_controls">Delete them</string>
     <string name="customctrl_layer_move_controls">Move to \"%s\"</string>
+    <string name="customctrl_layer_editing">Editing</string>
     <string name="customctrl_layer_hidden">Hidden</string>
     <string name="customctrl_layer_never_shown">Never shown</string>
     <string name="customctrl_layer_control_count">Controls: %d</string>

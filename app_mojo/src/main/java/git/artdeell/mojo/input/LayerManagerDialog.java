@@ -150,7 +150,8 @@ public class LayerManagerDialog {
     }
 
     private String buildSummary(ControlLayer layer, int index) {
-        List<String> parts = new ArrayList<>(3);
+        List<String> parts = new ArrayList<>(4);
+        if(index == mControlLayout.getActiveLayer()) parts.add(mContext.getString(R.string.customctrl_layer_editing));
         if(!layer.visible) {
             parts.add(mContext.getString(R.string.customctrl_layer_hidden));
         } else if(!layer.displayInGame && !layer.displayInMenu) {
